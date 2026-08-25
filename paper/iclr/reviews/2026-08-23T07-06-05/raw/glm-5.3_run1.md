@@ -1,0 +1,61 @@
+⚠ **DESK-REJECT RISK CHECK** (ICLR 2027 compliance)
+
+- **Anonymity**: No violations found in the manuscript text. Author block is anonymized; no self-revealing repo links or acknowledgments. *Note*: the LaTeX source comments contain internal experiment IDs and a run date ("Phase 1 completed Apr 20 2026, TPU v5litepod-64"); these do not compile into the PDF and do not identify authors, but authors should scrub them from any source release. Supplementary anonymization cannot be verified from the provided material.
+- **Page limit**: **Cannot verify** compiled page count from source. The main text carries many sections plus two large tables; authors should confirm ≤9 pages. Portions of load-bearing evidence (the 14B format-determination 8.5× result, the 32B dissociation details, the counterbalanced placement and neutral-filler controls) currently live in the appendix — reviewers are not required to read appendices, so core evidence should be moved into the main text if page budget allows.
+- **AI use statement**: Present. ✓
+- **Style files**: Uses `iclr2027_conference` package; appears compliant, version cannot be verified.
+
+---
+
+## 1) Core Thesis & Significance
+
+The paper argues that CoT corruption studies (replace steps with errors, measure accuracy drops) are confounded when chains end in explicit answer statements ("The answer is X"): measured positional sensitivity tracks *where the answer text sits*, not where computation occurs. Evidence: (1) a within-dataset format ablation removing only the answer statement collapses suffix sensitivity ~19× at 3B; (2) a 2×2 factorial (reasoning correctness × answer-line content) showing answer text dominates reasoning quality at 3B/8B; (3) conflicting-answer override across many models, attenuating with scale (strong at 3B–7B, partial at 14B, near-zero at 32B); (4) a proposed three-prerequisite protocol (question-only control, format characterization, all-position sweep).
+
+The problem is practically relevant: corruption-style analyses underlie faithfulness evaluation and step-level credit assignment. The contribution is crisp and summarizable in one sentence — a hallmark of a good methods-confound paper. Novelty is **component-level**: "models copy the stated answer" is related to documented phenomena (sycophancy, context-bias; both cited), and Lanham et al. introduced factored formats and truncation designs partly *because* answer visibility matters. What is genuinely new is the systematic quantification of answer-placement as the driver of *positional* corruption signatures, plus the protocol. One caveat on scope: the paper does not discuss whether truncation-based faithfulness measures (Lanham et al.'s primary method, which never shows the answer) are immune; this materially affects how much of prior work is actually implicated, and should be addressed.
+
+## 2) Technical Soundness
+
+The experimental logic is sound and the causal chain is well-constructed: format ablation (within-example), factorial, conflicting-answer, relocation, counterbalancing with a neutral-filler control, base-model comparison, self-generated chains. Statistical hygiene is above venue average (paired sign tests, bootstrap CIs, pre-specified endpoint hierarchy, confirmatory vs. directional labeling, disclosed sign-negation artifact with extraction-invariance shown).
+
+Issues:
+
+- **(b) Significant concern — headline claims not matching the evidence tables.** (i) The abstract claims CC accuracy ≤0.02 "across five architecture families" at 7B. From Table 4, models with CC ≤ 0.02 are Phi-3-mini (3.8B), Qwen-2.5-7B, Mistral-7B, and DeepSeek-R1-Distill-7B (Qwen architecture) — that is at most four families, and the attached "(N=500)" applies only to some rows (Qwen-7B is N=200, Phi-3 N=200, R1 N=100). (ii) The ECR < 5% generation-time claim appears in the abstract and as contribution (iv), yet ECR is never defined and the probe is described in two sentences (§6.2) with no method, N, or table in the main text. A headline claim with no visible support is a soundness gap. (iii) Figure 1's caption and box state Δ = −0.040 (N=300), but the right panel itself shows baseline 1.000 → suffix 0.950 (Δ = −0.050, N=100). (iv) Condition B is reported as 0.40/fw=0.56 (N=300, Table 3) but the "same" conflicting condition is 0.28/fw=0.63 (N=500, Table 4) with no reconciliation.
+- **(b) Significant concern — protocol heterogeneity.** Table 2 and Table 4 mix GSM8K-v1, v2, strong-suffix, stripped, neutral-stripped, verify-stripped variants with N ranging 76–1000. Each is disclosed, but cross-row comparisons (e.g., the scale gradient) rest on cells from different protocols, and the 7B neutral-stripped baseline drop (0.606→0.273) requires the "within-stable" N=76 subset as the primary comparison. The authors handle this more honestly than most, but a consolidated protocol table is needed.
+- **(c) Typical limitations**: greedy decoding only, single prompt template, behavioral-only mechanism evidence, GSM8K-dominant evidence, no models >32B. All acknowledged.
+
+None of these are fatal; all are fixable. The core 3B result (−0.760 → −0.040, both significant, within-example) is solid.
+
+## 3) Empirical Rigor
+
+Strengths: the ablation is a genuine within-subject manipulation (same examples, same model, only the answer sentence removed); the counterbalanced placement experiment with the neutral-filler control (FW 0.32 → 0.00 at identical suffix position) is exactly the right control to separate content from recency; the base-model comparison (FW 0.900 base vs. 0.590 instruct) preempts the RLHF confound; the commonsense replication with text answers rules out digit-copying; the extraction-robustness appendix is exemplary disclosure.
+
+Gaps: (a) The "re-analysis of prior work" is a replication of a *published-style* protocol on the authors' own models — transparently footnoted, but the abstract-level implication that published conclusions flip should be tempered; no published result is actually re-analyzed, and the relation to Lanham et al.'s truncation method (which is not obviously subject to this confound) is unexamined. (b) The 14B/32B format-determination evidence (the 8.5× ratio, the 32B dissociation) is presented in the appendix while the abstract treats the full scale gradient as established. (c) Minor: in Table 7 (commonsense ablation), "Corrupt penultimate 0.83" has Δ listed as −0.01 when it should be +0.01, and the distinction between "Neutral-stripped (last removed)" and "No conclusion (last deleted)" is undefined. (d) The abstract's "not position or format style" overstates — the authors' own counterbalancing shows a massive positional prior (standard-chain accuracy 0.15 at prefix vs. 0.94 at suffix); the correct claim is a content × position interaction, which their neutral-filler control supports at the suffix position.
+
+## 4) Competitive Realism Check
+
+Relative to accepted ICLR posters: the experimental substance here is above average — most accepted evaluation-methodology papers have fewer controls and narrower model coverage. The weaknesses (presentation inconsistencies, protocol zoo, one unsupported headline claim) are worse than average for an accepted paper but are rebuttal-fixable. Two reasonable reviewers would likely score ≥5 on the strength of the ablation design and the protocol deliverable alone. The main acceptance risk is a reviewer who discounts the finding as "we already knew models copy stated answers" — the paper's defense (systematic isolation, positional-signature reversal, scale gradient) is adequate but the related-work section should preempt this more directly, including the factored-format precedent.
+
+## 5) Weakest Link Analysis
+
+The single issue most likely to flip the decision: **the mismatch between headline claims and the presented evidence** — "five architecture families," the undefined ECR < 5% probe, the Figure 1 internal inconsistency, and the unreconciled B-cell numbers (0.40/0.56 vs. 0.28/0.63). A skeptical reviewer reading the abstract against Table 4 will find the family count wrong and the ECR claim unsupported, and this erodes trust in the rest. This is **addressable in revision** (recount families, define and tabulate ECR, reconcile figures/tables), not fundamental.
+
+## 6) Convergence Test
+
+As submitted, this is roughly at the acceptance threshold (~50%): strong substance, real consistency defects. Minimal changes to push it clearly over: (1) fix the abstract's family count and N attribution; (2) define ECR and add a small main-text table (or move the claim to future work); (3) reconcile Figure 1 with the N=300 statistics (the protocol-schematic caption already shows how); (4) add one consolidated table mapping every experiment to protocol variant and N; (5) one paragraph on truncation-based measures and factored formats. None require new experiments.
+
+## 7) Structural Sharpness & Scope Control
+
+The paper is centered on one dominant contribution (the format confound + protocol), which is good. Content audit: the format ablation, factorial, conflicting-answer core, and relocation controls **(a) strengthen** the argument. The scale gradient **strengthens** but currently spreads its load-bearing details into the appendix — pull the 14B 8.5× result into the main text. The distillation analysis **(c) introduces attack surface** (explicitly labeled exploratory and confounded — consider cutting or compressing to one sentence). The Hard-v3 synthetic-slice material is **(b) neutral** and mostly appendix-resident; fine. The many protocol variants are the main structural liability: renaming/consolidating (e.g., one "v1-uniform" branch for all scale claims, clearly marked secondary branches) would reduce the forked-paths impression the authors otherwise work hard to dispel.
+
+## 8) ICLR Formal Scores
+
+- **Soundness (3/4)**: Core experiments are well-designed and statistically careful; the ablation and controls genuinely support the central claim. Deducted for the unsupported ECR headline claim, the abstract's family overcount, and unreconciled numbers across Tables 3/4 and Figure 1.
+- **Presentation (2/4)**: The narrative arc (four experiments of increasing causal strength) is clear and the title is memorable, but Table 2 is an unreadable protocol zoo, the headline figure contradicts its own caption, ECR is undefined, and load-bearing scale evidence is appendix-only.
+- **Contribution (3/4)**: Systematic isolation and quantification of a real confound in a widely used evaluation paradigm, plus an actionable three-prerequisite protocol. Component-level novelty — the raw phenomenon (models defer to stated answers) is partially anticipated by sycophancy and faithfulness literature, which the paper cites but under-engages.
+- **Significance (2/4)**: A useful caution that faithfulness/PRM-evaluation papers would likely cite and partially adopt; the scale-attenuation gradient is a genuinely interesting secondary finding. Not field-shaping — the affected subcategory (answer-line corruption studies on ≤14B open models) is narrower than the framing implies.
+- **Overall (5/10)**: Borderline accept / poster tier. The experimental substance is comfortably above the acceptance bar; the consistency defects between abstract/figures/tables hold it at 5 rather than 6. With the minimal fixes in §6, this is a clear 6.
+- **Confidence (4/5)**: I am confident in the assessment of the experimental logic and the specific inconsistencies, which are checkable from the manuscript itself; I may under- or over-weight how much the community already treats this confound as known.
+
+## 9) Final Recommendation
+
+**Borderline Accept (5)** at ICLR. This is the profile of a useful evaluation-methodology paper: a real, crisply isolated confound, unusually thorough controls (relocation, neutral-filler counterbalancing, base model, self-generated chains), and a concrete protocol the community can adopt. It currently reads like a strong experimental core wearing an unrevised abstract and an overgrown results section; the discrepancies I list are individually small but collectively touch headline claims, and fixing them requires editing and consolidation rather than new science.

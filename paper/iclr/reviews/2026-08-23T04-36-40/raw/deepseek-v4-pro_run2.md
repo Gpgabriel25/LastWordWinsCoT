@@ -1,0 +1,44 @@
+# ICLR 2027 Review
+
+**⚠ DESK-REJECT RISK:** The manuscript contains a GitHub repository link (`https://github.com/Gpgabriel25/CoTRationalizattion`) that includes a non-anonymous username, in violation of the double-blind policy. This must be removed or replaced with an anonymous placeholder before acceptance. The issue is flagged here for author action; it does not affect the scientific evaluation.
+
+---
+
+## 1) Core Thesis & Significance
+The paper identifies a systematic confound in corruption-based chain-of-thought (CoT) faithfulness studies: when chains end with an explicit terminal answer statement (the dominant benchmark format), positional corruption sensitivity tracks answer-text placement rather than genuine computational dependence. The authors demonstrate this through a series of carefully controlled experiments—format ablation (removing the answer line), a 2×2 reasoning×answer-line factorial, conflicting-answer tests, and answer-relocation controls—and propose a three‑prerequisite protocol (question‑only control, format characterization, all‑position sweep) to disentangle the confound. The problem is practically important for the wide community that uses corruption probes to evaluate CoT faithfulness, and the contribution is both novel in its specific identification of this confound and actionable in its methodological recommendations. The central claim is unambiguous and consistently supported.
+
+## 2) Technical Soundness
+The paper’s claims are well-supported by the presented experiments. The causal logic is tight: the format ablation directly manipulates the hypothesised confound, the 2×2 factorial isolates the influence of answer‑line content over reasoning quality, the conflicting‑answer paradigm provides an extraction‑invariant test of override, and the relocation controls rule out mere position/recency. All statistical tests are pre‑specified and appropriate (paired sign tests, bootstrap CIs), with careful attention to multiple comparisons and extraction artifacts (the sign‑negation issue is transparently handled). The use of multiple model families (Qwen, Phi, Mistral, DeepSeek‑R1) and scales (3B to 32B) strengthens generalisability.
+
+- **(a) Fatal flaw:** None.
+- **(b) Significant concern:** The question‑only baseline for some models (e.g., Qwen‑2.5‑32B) is high (0.30), which complicates interpreting the followed‑wrong rate, though the authors condition on QO‑incorrect examples and show the conclusion holds. The protocol’s reliance on explicit‑answer‑line formats means the findings do not directly generalise to all CoT styles; this is acknowledged but may limit perceived impact.
+- **(c) Typical limitation:** The sample sizes for some sub‑experiments (e.g., N=100) are moderate but sufficient given the large effect sizes; the paper is transparent about these limits.
+
+## 3) Empirical Rigor
+The empirical evidence is thorough. The core experiments are pre‑registered and clearly described. The format ablation directly removes only the answer statement, showing a 19× collapse in suffix sensitivity—a clean causal demonstration. The 2×2 factorial convincingly shows answer‑line dominance over reasoning quality. The conflicting‑answer experiments across multiple families and scales reveal near‑zero correct‑answer rates at 7B and gradual attenuation at larger scales, with the override being extraction‑invariant. The relocation controls demonstrate that the effect is driven by answer content at the suffix position, not by mere recency. The reproduction of a published protocol (Lanham et al.) under format‑controlled conditions illustrates the practical impact. The paper also addresses generation‑time probes to rule out early determination of answers. The evaluation is extensive, with appropriate baselines and controlled comparisons.
+
+I see no overclaiming: the abstract and conclusions are measured, stating that the effect is strongest in explicit‑answer‑line formats and that the protocol remains advisable at every scale where such formats are used. The guarded language about mechanism (e.g., “readout prioritization”) is responsible.
+
+## 4) Competitive Realism Check (Calibrated)
+Compared to typical ICLR accepted papers, this submission is well above average in experimental thoroughness and clarity of contribution. The confound is clearly isolated, and the proposed protocol is a concrete, actionable improvement. The paper does not develop a new model or achieve state‑of‑the‑art accuracy; instead, it provides a valuable methodological correction. Its strengths—controlled experiments, multiple model families, scale study, and reproduction of a prior result—are characteristic of papers that are accepted at ICLR (often as posters). The weaknesses (limited to a specific format, not fully mechanistic) are within the acceptance variance of the venue. I would expect at least two reasonable reviewers to score this ≥5.
+
+## 5) Weakest Link Analysis
+The single issue most likely to flip accept/reject is the **generality** of the claim. The confound is demonstrated only on explicit‑answer‑line CoT formats (GSM8K, MATH, a custom commonsense set). If a reviewer insists that the paper must show the confound in a wider variety of CoT benchmarks (e.g., those without explicit terminal answers) or in more naturalistic settings, the perceived significance could drop. The paper does acknowledge this limitation, and the proposed protocol is explicitly scoped to such formats. Arguably, the dominant benchmarks in faithfulness work do use this format, so the scope is nevertheless large. This issue is **addressable in revision** (by adding a few more diverse benchmarks, if available) but is **unlikely to change the outcome** given the already strong evidence.
+
+## 6) Convergence Test (Minimal-Change Threshold)
+- **If the authors made no further changes, does this have ≥50% acceptance chance at ICLR?** Yes, in my assessment. The contribution is clear, the evaluation is robust, and the findings are significant for the community.
+- **If not, what minimal change would push it over the threshold?** Not applicable.
+
+## 7) Structural Sharpness & Scope Control
+The paper is centered on one dominant contribution: the identification and characterisation of the answer‑placement confound. The appendices contain extensive supplementary experiments, but they are clearly labelled as supporting and do not distract from the core argument. The main text is well‑focused. I see no content that introduces new attack surface; the additional experiments (e.g., self‑generated chains, commonsense replication, distillation analysis) all strengthen the core claim. The paper does not overextend.
+
+## 8) ICLR Formal Scores (Mandatory)
+- **Soundness (1-4):** 4 — The experimental design is careful, the causal tests are well‑constructed, and the statistical analysis is rigorous. Claims are fully supported by the evidence.
+- **Presentation (1-4):** 4 — The paper is clearly written, well‑organised, and uses figures and tables effectively. The protocol schematic and the within‑dataset ablation figure are particularly helpful. Sufficient detail is provided for reproduction.
+- **Contribution (1-4):** 4 — The identification of a specific, experimentally isolable confound is novel and provides a concrete methodological improvement. The three‑prerequisite protocol is a valuable contribution to the faithfulness evaluation literature.
+- **Significance (1-4):** 3 — The finding is important for the sizable community that uses corruption studies to evaluate CoT faithfulness; it directly impacts how those studies are conducted and interpreted. However, the scope is limited to explicit‑answer‑line formats, and the mechanism remains behavioural, which somewhat reduces the immediate “holy‑shit” factor.
+- **Overall (1-10):** 7 — **Strong accept.** The paper is well above the poster mean, with a clear contribution, thorough evaluation, and a memorable finding. The effect is convincingly demonstrated, and the protocol is immediately actionable. It is not a landmark (9) because the insight is relatively bounded and the mechanism is not fully explained, but it is solidly in the top 5–8% of ICLR submissions.
+- **Confidence (1-5):** 4 — I am confident in the evaluation, though I have not verified every detail of the large‑scale experiments.
+
+## 9) Final Recommendation (Venue-Calibrated)
+**ICLR: Accept (6-7)**. This paper identifies a previously overlooked but impactful confound in a widely used evaluation methodology, supports its claims with a battery of well‑controlled experiments, and proposes a practical, minimal‑standard protocol. The work is likely to influence how future faithfulness studies are conducted and will be cited by researchers in the area. The minor limitation regarding format generality does not undermine the central contribution. I recommend acceptance.

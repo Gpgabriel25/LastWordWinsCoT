@@ -107,17 +107,17 @@ def main() -> None:
             lw=0.8,
         )
 
-    ax0.set_ylim(0.0, 1.05)
+    ax0.set_ylim(0.0, 1.18)
     ax0.set_ylabel("Rate")
     ax0.set_title("Protocol-uniform conditioning check across scale points (GSM8K-v1, n=100 each)")
-    ax0.legend(loc="upper right", frameon=False)
+    ax0.legend(loc="upper right", frameon=False, fontsize=9)
     ax0.grid(axis="y", alpha=0.2)
 
     colors = ["#8e44ad" if g >= 0 else "#7f8c8d" for g in gap]
     ax1.bar(x, gap, color=colors)
     ax1.axhline(0.0, color="black", lw=0.9)
     ax1.set_ylabel("FW - QO")
-    ax1.set_ylim(-0.4, 1.05)
+    ax1.set_ylim(-0.4, 1.18)
     ax1.grid(axis="y", alpha=0.2)
 
     for i, g in enumerate(gap):

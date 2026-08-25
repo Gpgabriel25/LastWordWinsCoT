@@ -28,7 +28,7 @@ data = [
     ("Qwen-2.5-7B-dir",  7.6,  1.000,  True,  "Qwen-2.5-dir"),
 ]
 
-fig, ax = plt.subplots(figsize=(5.5, 3.0))
+fig, ax = plt.subplots(figsize=(7.0, 4.2))
 
 families = ["Qwen-2.5", "Qwen2.5-dir", "Qwen-base", "Phi", "Mistral", "Distill", "Qwen3"]
 colors = {
@@ -51,6 +51,8 @@ markers = {
 }
 
 for family in families:
+    if family == "Qwen3":
+        continue  # plotted separately below (avoids duplicate legend entry)
     pts = [(p, fw) for _, p, fw, _, f in data if f == family and p > 0]
     if pts:
         pts.sort()
@@ -68,10 +70,10 @@ if pts3:
 
 ax.axhline(1.0, color="gray", linestyle=":", linewidth=0.7, alpha=0.5)
 ax.axhline(0.0, color="gray", linestyle=":", linewidth=0.7, alpha=0.5)
-ax.set_xlabel("Model parameters (billions)", fontsize=9)
-ax.set_ylabel("Followed-wrong rate (FW)", fontsize=9)
+ax.set_xlabel("Model parameters (billions)", fontsize=10)
+ax.set_ylabel("Followed-wrong rate (FW)", fontsize=10)
 ax.set_title("Answer-text override attenuates with model scale", fontsize=10)
-ax.legend(fontsize=7, loc="upper right", framealpha=0.85)
+ax.legend(fontsize=8, loc="upper right", framealpha=0.9)
 ax.set_xscale("log")
 ax.set_xticks([3, 7, 8, 14, 32])
 ax.set_xticklabels(["3B", "7B", "8B", "14B", "32B"])

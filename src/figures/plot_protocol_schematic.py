@@ -39,9 +39,9 @@ C_ACCURACY_UP = "#2ca02c"
 C_ACCURACY_DOWN = "#d62728"
 
 EDGE_COLOR = "#888888"
-FONTSIZE = 7.5
-LABEL_FS  = 7.0
-TITLE_FS  = 8.5
+FONTSIZE = 10.0
+LABEL_FS  = 9.5
+TITLE_FS  = 11.0
 
 def box(ax, x, y, w, h, color, label, label_fs=FONTSIZE, ec=EDGE_COLOR, lw=0.8, alpha=1.0):
     rect = FancyBboxPatch((x, y), w, h,
